@@ -2,6 +2,9 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <!-- Segurança: o navegador só roda scripts e carrega arquivos deste próprio site
+       (o hash libera o mapa de importação do Three.js, logo abaixo). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QcKrd44eqde42sZZ9i9gH+cXtPVwN7yBlsKXgPfCMA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Explorador do Universo — astronomia em escala real</title>
   <meta name="description" content="Pilote uma nave do Sistema Solar até a Via Láctea, com distâncias reais, missões e um Diário de bordo.">
@@ -23,8 +26,9 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/site.css">
   <link rel="preload" href="img/texturas/terra.webp" as="image" type="image/webp" crossorigin="anonymous">
+  <!-- Three.js 0.160.0 (licença MIT), copiado do pacote oficial do npm para js/vendor: o site não depende de CDN. -->
   <script type="importmap">
-    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+    { "imports": { "three": "./js/vendor/three.module.min.js" } }
   </script>
 </head>
 <body class="site inicio">

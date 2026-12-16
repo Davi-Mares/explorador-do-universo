@@ -5,7 +5,7 @@
 // cadastro nem envio de dados (importante para uso com crianças).
 // ---------------------------------------------------------------------------
 
-import { MISSOES, TODOS_OS_OBJETOS } from "./catalogo.js";
+import { MISSOES, NIVEIS, PERGUNTAS, TODOS_OS_OBJETOS } from "./catalogo.js";
 
 const CHAVE = "exploradorDoUniverso:progresso:v1";
 const ouvintes = new Set();
@@ -28,11 +28,47 @@ let estado = carregar();
 function carregar() {
   try {
     const salvo = JSON.parse(localStorage.getItem(CHAVE));
-    if (salvo && salvo.versao === 1) return { ...estadoInicial(), ...salvo };
+    if (salvo && salvo.versao === 1) return limparProgresso(salvo);
   } catch {
     // localStorage bloqueado (modo privado) ou dado corrompido: começa do zero.
   }
   return estadoInicial();
+}
+
+/**
+ * Confere o progresso lido do navegador: só fica o que tem o formato certo e fala de
+ * astros, desafios, missões e níveis que existem. Assim um progresso estragado, de
+ * uma versão antiga ou mexido à mão não quebra o site nem aumenta as contagens.
+ */
+export function limparProgresso(salvo) {
+  const limpo = estadoInicial();
+  const ehObjeto = (valor) => Boolean(valor) && typeof valor === "object" && !Array.isArray(valor);
+  if (typeof salvo?.criadoEm === "string") limpo.criadoEm = salvo.criadoEm;
+  const datas = (registro, ids) => {
+    const saida = {};
+    if (!ehObjeto(registro)) return saida;
+    for (const id of ids) if (Object.hasOwn(registro, id) && typeof registro[id] === "string") saida[id] = registro[id];
+    return saida;
+  };
+  limpo.descobertas = datas(salvo?.descobertas, TODOS_OS_OBJETOS.map((objeto) => objeto.id));
+  limpo.missoes = datas(salvo?.missoes, MISSOES.map((missao) => missao.id));
+  limpo.niveis = datas(salvo?.niveis, NIVEIS.map((nivel) => nivel.id));
+  if (ehObjeto(salvo?.respostas)) {
+    for (const { id } of PERGUNTAS) {
+      const resposta = Object.hasOwn(salvo.respostas, id) ? salvo.respostas[id] : null;
+      if (ehObjeto(resposta) && typeof resposta.correta === "boolean" && Number.isInteger(resposta.escolha)) {
+        limpo.respostas[id] = { escolha: resposta.escolha, correta: resposta.correta, em: String(resposta.em ?? "") };
+      }
+    }
+  }
+  if (Array.isArray(salvo?.viagens)) limpo.viagens = salvo.viagens.filter(ehObjeto).slice(0, 20);
+  if (ehObjeto(salvo?.estatisticas)) {
+    for (const campo of Object.keys(limpo.estatisticas)) {
+      const valor = salvo.estatisticas[campo];
+      if (Number.isFinite(valor) && valor >= 0) limpo.estatisticas[campo] = valor;
+    }
+  }
+  return limpo;
 }
 
 let salvarAgendado = null;

@@ -242,7 +242,7 @@ const FICHAS = {
   mercurio: {
     fonte: "https://science.nasa.gov/mercury/facts/",
     fontesDasNovidades: [["ESA (BepiColombo, 2026)", "https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/Latest_updates_BepiColombo_s_arrival_at_Mercury"]],
-    saibaMais: "Mercúrio é só um pouco maior que a Lua e não tem luas. A superfície cheia de crateras lembra a lunar, e o núcleo rico em ferro gera um campo magnético fraco. Quase sem atmosfera, a temperatura varia muito entre o dia e a noite. A sonda BepiColombo, da Europa e do Japão, lançada em 2018, chega a Mercúrio em novembro de 2026 (a entrada em órbita está marcada para o dia 21) e deve começar os estudos em 2027.",
+    saibaMais: "Mercúrio é só um pouco maior que a Lua e não tem luas. A superfície cheia de crateras lembra a lunar, e o núcleo rico em ferro gera um campo magnético fraco. Quase sem atmosfera, a temperatura varia muito entre o dia e a noite. Em 21 de novembro de 2026, depois de oito anos de viagem, a BepiColombo, da Europa e do Japão, entrou em órbita de Mercúrio. Em 9 de dezembro as duas sondas da missão se separaram, cada uma na sua órbita, e os estudos começam em 2027.",
     ficha: [
       ["Tipo", "Planeta rochoso"],
       ["Diâmetro", "4.879 km"],
@@ -529,6 +529,7 @@ export const VOYAGER = {
     ["NASA (onde estão as Voyager)", "https://science.nasa.gov/mission/voyager/where-are-voyager-1-and-voyager-2-now/"],
     ["NASA (ficha da missão)", "https://science.nasa.gov/mission/voyager/fact-sheet"],
     ["NASA (1 dia-luz da Terra, 2026)", "https://science.nasa.gov/mission/voyager/voyager-1/voyager-1-what-is-a-light-day/"],
+    ["NASA (chegou a 1 dia-luz, 18/11/2026)", "https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/"],
     ["JPL Horizons (posição)", "https://ssd.jpl.nasa.gov/horizons/"]
   ],
   saibaMais: "Lançada em 1977, a Voyager 1 passou por Júpiter em 1979 e por Saturno em 1980. Desde então se afasta a cerca de 17 km/s, subindo 35° para o norte do plano dos planetas. Em agosto de 2012 ela saiu da heliosfera, a bolha de vento solar que envolve os planetas. Em 2026, quase 50 anos depois do lançamento, dois dos seus dez instrumentos científicos continuavam ligados.",
@@ -1212,9 +1213,10 @@ export const OBJETOS_GALAXIA = [
     cor: "#ffb36b", categoria: "buraco negro", massaSolar: 4.0e6,   // ESO/EHT (2022): ≈ 4 milhões de Sóis
     resumo: "O buraco negro no centro da Via Láctea, com cerca de 4 milhões de vezes a massa do Sol.",
     curiosidade: "Em 2022 o Event Horizon Telescope mostrou a primeira imagem da 'sombra' dele.",
-    saibaMais: "A imagem, divulgada em 12 de maio de 2022, foi feita com uma rede de radiotelescópios espalhados pelo planeta, que juntos funcionam como um telescópio do tamanho da Terra. Ela mostra um anel de gás brilhante em volta de uma região escura, a 'sombra' do buraco negro. A massa é conhecida pelo movimento das estrelas que giram em volta dele.",
+    saibaMais: "A imagem, divulgada em 12 de maio de 2022, foi feita com uma rede de radiotelescópios espalhados pelo planeta, que juntos funcionam como um telescópio do tamanho da Terra. Ela mostra um anel de gás brilhante em volta de uma região escura, a 'sombra' do buraco negro. Em março de 2024, a mesma equipe mostrou como ele aparece em luz polarizada: a imagem revela campos magnéticos fortes e organizados, em espiral, na borda do buraco negro. A massa é conhecida pelo movimento das estrelas que giram em volta dele.",
     fontes: [
       ["ESO (2022)", "https://www.eso.org/public/news/eso2208-eht-mw/"],
+      ["ESO (luz polarizada, 2024)", "https://www.eso.org/public/news/eso2406/"],
       ["GRAVITY Collaboration (2019)", "https://doi.org/10.1051/0004-6361/201935656"]
     ],
     ficha: [
@@ -1736,7 +1738,7 @@ export const PERGUNTAS = [
     pergunta: "Lançada em 1977, a Voyager 1 está tão longe que um sinal de rádio (que viaja na velocidade da luz) leva quanto tempo para chegar até ela?",
     opcoes: ["Cerca de 1 minuto", "Cerca de 1 hora", "Cerca de 1 dia inteiro"],
     certa: 2,
-    explicacao: "A mais de 170 UA do Sol, a Voyager 1 chega em novembro de 2026 a 1 dia-luz da Terra, segundo a NASA: mandar um comando e receber a resposta demora uns 2 dias."
+    explicacao: "A mais de 170 UA do Sol, a Voyager 1 passou de 1 dia-luz da Terra em 18 de novembro de 2026, segundo a NASA: mandar um comando e receber a resposta demora mais de 2 dias."
   },
   {
     id: "q-voyager-2", objeto: "voyager-2",
@@ -2046,15 +2048,18 @@ export const PERGUNTAS = [
 // ---------------------------------------------------------------------------
 
 /** Todos os objetos que podem ser descobertos, com o nível de cada um. */
-// Cada foto vai para o seu astro: imagem (o arquivo) e creditoImagem.
-for (const objeto of [SOL, ...PLANETAS, LUA, ...OBJETOS_GALAXIA]) {
-  const foto = FOTOS[objeto.id];
+export const TODOS_OS_OBJETOS = [SOL, ...PLANETAS, LUA, ...LUAS, ...PLANETAS_ANOES, CINTURAO, ...SONDAS, ...ESTRELAS, ...OBJETOS_GALAXIA];
+
+// Cada foto vai para o seu astro: imagem (o arquivo) e creditoImagem. Um astro pode
+// usar a foto de outro (o Sol visto da galáxia é o mesmo Sol), com o mesmo crédito.
+const MESMA_FOTO = { "sol-galaxia": "sol" };
+for (const objeto of TODOS_OS_OBJETOS) {
+  const dono = MESMA_FOTO[objeto.id] || objeto.id;
+  const foto = FOTOS[dono];
   if (!foto) continue;
-  objeto.imagem = `${PASTA_DAS_FOTOS[objeto.id] || "img/planetas"}/${objeto.id}.webp`;
+  objeto.imagem = `${PASTA_DAS_FOTOS[dono] || "img/planetas"}/${dono}.webp`;
   objeto.creditoImagem = foto;
 }
-
-export const TODOS_OS_OBJETOS = [SOL, ...PLANETAS, LUA, ...LUAS, ...PLANETAS_ANOES, CINTURAO, ...SONDAS, ...ESTRELAS, ...OBJETOS_GALAXIA];
 
 /** Fontes de um verbete, para mostrar na ficha: [{ rotulo, url }]. */
 export function fontesDoObjeto(objeto) {
@@ -2092,6 +2097,7 @@ export const TIPOS_DE_APARENCIA = {
 };
 
 const SUPERFICIE_DE_VERDADE = "Superfície de verdade: mapa feito com as fotos das sondas que passaram por lá.";
+const FOTO_NO_PAINEL = "A foto de verdade abre ao tocar na imagem redonda, ao lado do nome.";
 const NEBULOSA_ILUSTRADA = "Ilustração feita por código, com o tamanho e as cores das fotos dos telescópios. A foto de verdade está no link da fonte.";
 const SONDA_ILUSTRADA = "A posição é a de verdade, calculada com dados do JPL (NASA). A sonda, do tamanho de um carro, seria invisível nesta escala: aqui ela é só uma marca.";
 const NUVEM_DE_MAGALHAES = "Ilustração feita por código com medidas de verdade: tamanho, inclinação, barra e berçários de estrelas no lugar certo. Cada ponto vale por milhares de estrelas.";
@@ -2133,7 +2139,7 @@ const APARENCIAS = {
   "omega-centauri": ["ilustracao", "Ilustração: uma bola de pontos sorteados por código. Cada ponto vale por milhares das cerca de 10 milhões de estrelas que existem lá."],
   lmc: ["ilustracao", NUVEM_DE_MAGALHAES],
   smc: ["ilustracao", NUVEM_DE_MAGALHAES],
-  andromeda: ["ilustracao", "Ilustração feita por código com medidas de verdade: tamanho, inclinação e braços. Cada ponto vale por milhões de estrelas. A foto de verdade, do Hubble, está no Diário."],
+  andromeda: ["ilustracao", "Ilustração feita por código com medidas de verdade: tamanho, inclinação e braços. Cada ponto vale por milhões de estrelas."],
   triangulo: ["ilustracao", "Ilustração feita por código com medidas de verdade: tamanho, inclinação e braços. Cada ponto vale por milhões de estrelas."]
 };
 
@@ -2146,7 +2152,10 @@ export const APARENCIA_DA_VIA_LACTEA = {
 /** De onde vem o que aparece em 3D: { tipo, icone, rotulo, texto }. */
 export function aparenciaDoObjeto(objeto) {
   const [tipo, texto] = APARENCIAS[objeto.id] || (objeto.espectro ? ["ilustracao", ESTRELA_ILUSTRADA] : []);
-  return tipo ? { tipo, ...TIPOS_DE_APARENCIA[tipo], texto } : null;
+  if (!tipo) return null;
+  // Se o que aparece em 3D não é só imagem de verdade e o astro tem foto, o aviso diz onde ela abre.
+  const aviso = objeto.imagem && tipo !== "real" ? `${texto.replace(/ A foto de verdade [^.]*\.$/, "")} ${FOTO_NO_PAINEL}` : texto;
+  return { tipo, ...TIPOS_DE_APARENCIA[tipo], texto: aviso };
 }
 
 const PORID = new Map(TODOS_OS_OBJETOS.map((objeto) => [objeto.id, objeto]));

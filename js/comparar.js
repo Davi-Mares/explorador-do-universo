@@ -346,6 +346,8 @@ function escolher(idA, idB, { historico = true } = {}) {
 selecaoA.addEventListener("change", () => escolher(selecaoA.value, selecaoB.value));
 selecaoB.addEventListener("change", () => escolher(selecaoA.value, selecaoB.value));
 $("trocar").addEventListener("click", () => escolher(selecaoB.value, selecaoA.value));
+// O formulário só tem as duas listas: nunca é enviado (evita recarregar a página).
+$("escolhas").addEventListener("submit", (evento) => evento.preventDefault());
 
 // ---------- Cena 3D ----------
 

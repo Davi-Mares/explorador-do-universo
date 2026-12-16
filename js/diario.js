@@ -7,8 +7,9 @@
 import * as astro from "./explorador/astronomia.js";
 import {
   NIVEIS, SOL, PLANETAS, LUA, LUAS, PLANETAS_ANOES, CINTURAO, SONDAS, ESTRELAS, OBJETOS_GALAXIA, MISSOES, PERGUNTAS, GALAXIA,
-  TODOS_OS_OBJETOS, COMPARAVEIS, perguntaDoObjeto, corDaEstrela, fontesDoObjeto, aparenciaDoObjeto
+  TODOS_OS_OBJETOS, COMPARAVEIS, perguntaDoObjeto, corDaEstrela, fontesDoObjeto, aparenciaDoObjeto, objetoPorId
 } from "./explorador/catalogo.js";
+import { abrirFoto } from "./foto.js";
 import * as progresso from "./explorador/progresso.js";
 import { gerarPdfDoDiario, nomeDoArquivo } from "./diario-pdf.js";
 
@@ -61,8 +62,10 @@ const LINK_EXTERNO = `target="_blank" rel="noopener noreferrer"`;
 
 function imagem(objeto) {
   if (objeto.imagem) {
-    const { descricao, credito } = objeto.creditoImagem;
-    return `<img src="${objeto.imagem}" alt="${escapar(`${objeto.nome}: ${descricao}`)}" title="${escapar(`Foto: ${credito}`)}" loading="lazy">`;
+    const { descricao } = objeto.creditoImagem;
+    // A miniatura abre a foto grande, com o crédito (js/foto.js).
+    return `<button type="button" class="verbete-foto" data-foto="${objeto.id}" aria-label="${escapar(`Ver a foto de verdade: ${objeto.nome}`)}">` +
+      `<img src="${objeto.imagem}" alt="${escapar(`${objeto.nome}: ${descricao}`)}" loading="lazy" width="64" height="64"></button>`;
   }
   const cor = objeto.espectro ? corDaEstrela(objeto) : objeto.cor || "#cfe0ff";
   return `<span class="orbe" style="--cor:${cor}" aria-hidden="true"></span>`;
@@ -240,6 +243,8 @@ $("dialogo-quiz").addEventListener("close", montarTudo);
 document.addEventListener("click", (evento) => {
   const botao = evento.target.closest("[data-quiz]");
   if (botao) abrirQuiz(botao.dataset.quiz);
+  const foto = evento.target.closest("[data-foto]");
+  if (foto) abrirFoto($("dialogo-foto"), objetoPorId(foto.dataset.foto));
 });
 
 // ---------- Exportar e recomeçar ----------

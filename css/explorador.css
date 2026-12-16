@@ -392,6 +392,47 @@
   font-size: 0.82rem;
 }
 
+.alvo-titulo {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Miniatura da foto de verdade (painel do alvo e cartão de descoberta): abre a foto grande. */
+.foto-mini {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid rgba(143, 224, 168, 0.55);
+  border-radius: 50%;
+  background: #000;
+  cursor: zoom-in;
+}
+
+.foto-mini img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.foto-mini-selo {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  font-size: 0.8rem;
+  line-height: 1;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+}
+
+.foto-mini:hover,
+.foto-mini:focus-visible {
+  border-color: #8fe0a8;
+  box-shadow: 0 0 0 3px rgba(143, 224, 168, 0.25);
+}
+
 .alvo-linha {
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
@@ -791,6 +832,17 @@
   font-size: 1.3rem;
 }
 
+.descoberta-cabeca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.descoberta-cabeca .foto-mini {
+  width: 52px;
+  height: 52px;
+}
+
 .cartao-descoberta p {
   margin-bottom: 12px;
   color: var(--cor-texto-suave);
@@ -851,6 +903,39 @@
 .dialogo h2 {
   font-size: 1.2rem;
   line-height: 1.35;
+}
+
+/* Foto de verdade, grande, com a legenda e o crédito logo abaixo. */
+.dialogo-foto {
+  overflow-y: auto;
+}
+
+.foto-grande {
+  display: block;
+  width: min(100%, 420px, 52dvh);
+  height: auto;
+  aspect-ratio: 1;
+  align-self: center;
+  border-radius: 14px;
+  background: #000;
+  object-fit: contain;
+}
+
+.dialogo .foto-descricao {
+  margin: 0;
+  color: var(--cor-texto);
+  font-size: 0.92rem;
+}
+
+.dialogo .foto-credito {
+  margin: 0;
+  color: var(--cor-texto-apagado);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.foto-credito a {
+  color: inherit;
 }
 
 .dialogo p,

@@ -2,6 +2,9 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <!-- Segurança: o navegador só roda scripts e carrega arquivos deste próprio site
+       (o hash libera o mapa de importação do Three.js, logo abaixo). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QcKrd44eqde42sZZ9i9gH+cXtPVwN7yBlsKXgPfCMA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Explorar | Explorador do Universo</title>
   <meta name="description" content="Navegue pelo Sistema Solar, pelas estrelas vizinhas e pela Via Láctea em escala real, como num jogo.">
@@ -14,9 +17,9 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/explorador.css">
 
-  <!-- Three.js (3D) vem da CDN; o service worker guarda uma cópia para uso offline. -->
+  <!-- Three.js 0.160.0 (licença MIT), copiado do pacote oficial do npm para js/vendor: o site não depende de CDN. -->
   <script type="importmap">
-    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+    { "imports": { "three": "./js/vendor/three.module.min.js" } }
   </script>
 </head>
 <body class="pagina-explorador">
@@ -79,7 +82,11 @@
   <!-- Alvo selecionado -->
   <section id="painel-alvo" class="painel painel-alvo" aria-live="polite" hidden>
     <div class="alvo-cabeca">
-      <div>
+      <button type="button" class="foto-mini" id="alvo-foto" hidden>
+        <img id="alvo-foto-img" alt="" width="46" height="46" decoding="async">
+        <span class="foto-mini-selo" aria-hidden="true">📷</span>
+      </button>
+      <div class="alvo-titulo">
         <h2 id="alvo-nome">—</h2>
         <p class="alvo-tipo" id="alvo-tipo"></p>
       </div>
@@ -144,8 +151,16 @@
 
   <!-- Descoberta -->
   <section class="cartao-descoberta" id="cartao-descoberta" aria-live="assertive" hidden>
-    <p class="descoberta-selo">✨ Nova descoberta</p>
-    <h2 id="descoberta-nome">—</h2>
+    <div class="descoberta-cabeca">
+      <button type="button" class="foto-mini" id="descoberta-foto" hidden>
+        <img id="descoberta-foto-img" alt="" width="52" height="52" decoding="async">
+        <span class="foto-mini-selo" aria-hidden="true">📷</span>
+      </button>
+      <div>
+        <p class="descoberta-selo">✨ Nova descoberta</p>
+        <h2 id="descoberta-nome">—</h2>
+      </div>
+    </div>
     <p id="descoberta-texto"></p>
     <div class="alvo-acoes">
       <button type="button" class="botao botao-principal" id="descoberta-desafio">🧠 Desafio</button>
@@ -162,6 +177,20 @@
       <p class="quiz-explicacao" id="quiz-explicacao" hidden></p>
       <div class="alvo-acoes">
         <button type="submit" class="botao" id="quiz-fechar">Fechar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Foto de verdade do astro, com o crédito da agência espacial -->
+  <dialog class="dialogo dialogo-foto" id="dialogo-foto" aria-labelledby="foto-titulo">
+    <form method="dialog" class="dialogo-conteudo">
+      <p class="descoberta-selo">📷 Foto de verdade</p>
+      <h2 id="foto-titulo">—</h2>
+      <img class="foto-grande" id="foto-imagem" alt="" width="512" height="512" decoding="async">
+      <p class="foto-descricao" id="foto-descricao"></p>
+      <p class="foto-credito" id="foto-credito"></p>
+      <div class="alvo-acoes">
+        <button type="submit" class="botao">Fechar</button>
       </div>
     </form>
   </dialog>

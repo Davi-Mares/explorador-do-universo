@@ -6,7 +6,7 @@
 // visitantes recebam os arquivos novos (o cache antigo é apagado).
 // ---------------------------------------------------------------------------
 
-const VERSAO = "v19";
+const VERSAO = "v20";
 const CACHE = `explorador-do-universo-${VERSAO}`;
 
 // Arquivos baixados já na instalação. As texturas dos outros planetas são
@@ -31,6 +31,8 @@ const ARQUIVOS_ESSENCIAIS = [
   "./js/diario-pdf.js",
   "./js/pdf.js",
   "./js/comparar.js",
+  "./js/foto.js",
+  "./js/vendor/three.module.min.js",
   "./js/explorador/astronomia.js",
   "./js/explorador/catalogo.js",
   "./js/explorador/cenas.js",
@@ -63,8 +65,7 @@ const ARQUIVOS_ESSENCIAIS = [
   "./img/texturas/terra-noite.webp",
   "./img/texturas/terra-nuvens.webp",
   "./img/texturas/terra-oceano.webp",
-  "./img/universo/andromeda.webp",
-  "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  "./img/universo/andromeda.webp"
 ];
 
 self.addEventListener("install", (evento) => {
@@ -88,15 +89,12 @@ self.addEventListener("fetch", (evento) => {
   const { request } = evento;
   if (request.method !== "GET") return;
 
+  // Só os arquivos do próprio site passam pelo cache; o resto vai direto para a rede.
   const url = new URL(request.url);
-  const doProprioSite = url.origin === self.location.origin;
-  const daCdn = url.hostname === "cdn.jsdelivr.net"; // Three.js (versão fixa)
+  if (url.origin !== self.location.origin) return;
 
-  // Outros sites vão direto para a rede.
-  if (!doProprioSite && !daCdn) return;
-
-  // Imagens e bibliotecas da CDN quase nunca mudam: saem direto do cache (rápido).
-  if (request.destination === "image" || daCdn) {
+  // Imagens e o Three.js (versão fixa, em js/vendor) quase nunca mudam: saem direto do cache (rápido).
+  if (request.destination === "image" || url.pathname.includes("/js/vendor/")) {
     evento.respondWith(
       caches.match(request).then((salva) => salva || buscarEGuardar(request))
     );

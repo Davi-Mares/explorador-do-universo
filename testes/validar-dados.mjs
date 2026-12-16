@@ -12,11 +12,13 @@
 // ---------------------------------------------------------------------------
 
 import { readFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 import * as astro from "../js/explorador/astronomia.js";
 import * as cat from "../js/explorador/catalogo.js";
+import { limparProgresso } from "../js/explorador/progresso.js";
 import { blocoDeFontes, fontesDoGrupo, GRUPOS_DE_FONTES } from "../ferramentas/atualizar_fontes_do_sobre.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -505,14 +507,15 @@ for (const p of cat.PLANETAS_ANOES) {
 {
   const G = "Créditos e fontes";
   const sobre = readFileSync(join(raiz, "sobre.html"), "utf8").replace(/&amp;/g, "&");
-  const AGENCIAS = /^https:\/\/(esahubble\.org|www\.jpl\.nasa\.gov|science\.nasa\.gov)\//;
+  const AGENCIAS = /^https:\/\/(esahubble\.org|esawebb\.org|www\.eso\.org|www\.jpl\.nasa\.gov|photojournal\.jpl\.nasa\.gov|science\.nasa\.gov)\//;
   const comFoto = cat.TODOS_OS_OBJETOS.filter((x) => x.imagem);
   verdadeiro(G, `${comFoto.length} fotos no Diário, todas com crédito`, comFoto.length >= 11 && comFoto.every((o) => o.creditoImagem));
   for (const o of comFoto) {
     const c = o.creditoImagem;
     verdadeiro(G, `${o.nome}: crédito, descrição, licença e link da página oficial da foto`,
       c.credito && c.descricao && c.licenca && AGENCIAS.test(c.link));
-    if (c.link.includes("esahubble.org")) verdadeiro(G, `${o.nome}: foto da ESA/Hubble com licença CC BY 4.0`, c.licenca === "CC BY 4.0");
+    // ESA/Hubble, ESA/Webb e ESO publicam as fotos com licença CC BY 4.0.
+    if (/esahubble\.org|esawebb\.org|eso\.org/.test(c.link)) verdadeiro(G, `${o.nome}: foto da ESA ou do ESO com licença CC BY 4.0`, c.licenca === "CC BY 4.0");
     verdadeiro(G, `${o.nome}: crédito exato e link na página Sobre`, sobre.includes(c.credito) && sobre.includes(c.link));
     // WebP: largura e altura no cabeçalho (VP8, VP8L ou VP8X); as fotos são quadradas.
     const b = readFileSync(join(raiz, o.imagem));
@@ -603,6 +606,48 @@ for (const p of cat.PLANETAS_ANOES) {
   verdadeiro(G, `README com os números da base: ${numeros.objetos} astros, ${numeros.desafios} desafios, ${numeros.missoes} missões e ${numeros.estrelas} estrelas`,
     leiame.includes(`${numeros.objetos} astros`) && leiame.includes(`${numeros.desafios} desafios`) &&
     leiame.includes(`${numeros.missoes} missões`) && leiame.includes(`${numeros.estrelas} estrelas`));
+}
+
+// ---------- Segurança ----------
+{
+  const G = "Segurança";
+  const paginas = ["index.html", "explorador.html", "comparar.html", "diario.html", "sobre.html"];
+  for (const pagina of paginas) {
+    const html = readFileSync(join(raiz, pagina), "utf8");
+    const csp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/)?.[1] || "";
+    verdadeiro(G, `${pagina}: política de segurança (CSP) só deixa rodar scripts do próprio site`,
+      /default-src 'self'/.test(csp) && /script-src 'self'( 'sha256-[A-Za-z0-9+/=]+')?;/.test(csp) && /object-src 'none'/.test(csp) && !/unsafe-eval|unsafe-inline'[^;]*script/.test(csp));
+    // O mapa de importação é o único script escrito dentro da página: o hash na CSP tem de bater com ele.
+    const mapas = [...html.matchAll(/<script type="importmap">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    for (const mapa of mapas) {
+      const hash = createHash("sha256").update(mapa, "utf8").digest("base64");
+      verdadeiro(G, `${pagina}: o hash do mapa de importação na CSP confere`, csp.includes(`'sha256-${hash}'`));
+      verdadeiro(G, `${pagina}: o Three.js vem da cópia do próprio site`, mapa.includes('"./js/vendor/three.module.min.js"'));
+    }
+    const externos = [...html.matchAll(/<(?:script|link)[^>]+(?:src|href)="(https?:[^"]+)"/g)].map((m) => m[1]);
+    verdadeiro(G, `${pagina}: nenhum script ou estilo de outro site`, !externos.length, externos.join(", "));
+    const semRel = [...html.matchAll(/<a [^>]*target="_blank"[^>]*>/g)].map((m) => m[0]).filter((a) => !/rel="[^"]*noopener/.test(a));
+    verdadeiro(G, `${pagina}: links que abrem em nova aba usam rel="noopener"`, !semRel.length, semRel.slice(0, 2).join(" "));
+  }
+  let licenca = "";
+  try { licenca = readFileSync(join(raiz, "js/vendor/three-LICENSE.txt"), "utf8"); } catch { /* falta o arquivo */ }
+  verdadeiro(G, "Three.js guardado no site, com a licença MIT junto", licenca.includes("MIT") && readFileSync(join(raiz, "js/vendor/three.module.min.js")).length > 500_000);
+
+  // O progresso lido do navegador é conferido: o que não tem o formato certo ou não existe no catálogo fica de fora.
+  const sujo = JSON.parse(JSON.stringify({
+    versao: 1, criadoEm: "2026-01-01T00:00:00.000Z",
+    descobertas: { terra: "2026-01-02T00:00:00.000Z", "astro-inventado": "2026-01-02", lua: 5 },
+    respostas: { "q-voyager": { escolha: 2, correta: true, em: "2026-01-03" }, "q-inventada": { escolha: 0, correta: true }, [cat.PERGUNTAS[0].id]: { escolha: "<img>", correta: "sim" } },
+    missoes: ["lista no lugar de objeto"], niveis: { solar: "2026-01-02", plutao: "2026-01-02" },
+    viagens: "texto", estatisticas: { kmPercorridos: 1e9, segundosDeVoo: -5, saltos: "3" }
+  }));
+  const limpo = limparProgresso(sujo);
+  verdadeiro(G, "Progresso: fica só o que existe no catálogo (astro, desafio e nível inventados saem)",
+    Object.keys(limpo.descobertas).join() === "terra" && Object.keys(limpo.respostas).join() === "q-voyager" && Object.keys(limpo.niveis).join() === "solar");
+  verdadeiro(G, "Progresso: tipos errados viram o valor inicial (missões, viagens, números negativos ou em texto)",
+    !Object.keys(limpo.missoes).length && Array.isArray(limpo.viagens) && !limpo.viagens.length &&
+    limpo.estatisticas.kmPercorridos === 1e9 && limpo.estatisticas.segundosDeVoo === 0 && limpo.estatisticas.saltos === 0);
+  verdadeiro(G, "Progresso: um valor vazio ou estragado começa do zero", !Object.keys(limparProgresso(null).descobertas).length);
 }
 
 // ---------- Relatório ----------

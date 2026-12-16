@@ -2,6 +2,9 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <!-- Segurança: o navegador só roda scripts e carrega arquivos deste próprio site
+       (o hash libera o mapa de importação do Three.js, logo abaixo). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QcKrd44eqde42sZZ9i9gH+cXtPVwN7yBlsKXgPfCMA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sobre | Explorador do Universo</title>
   <meta name="description" content="Sobre o Explorador do Universo, MVP do TCC de Sistemas de Informação de Davi Alves Mares (UNEMAT).">
@@ -39,7 +42,7 @@
     <section class="bloco">
       <h2>Como foi feito</h2>
       <ul>
-        <li>HTML, CSS e JavaScript, com <a href="https://threejs.org/">Three.js</a> para o 3D.</li>
+        <li>HTML, CSS e JavaScript, com <a href="https://threejs.org/">Three.js</a> para o 3D (licença MIT; a cópia oficial fica guardada no próprio site).</li>
         <li>Posições dos planetas, de Plutão e de Ceres calculadas com os elementos orbitais do JPL/NASA; eixos e rotação pelo modelo da IAU; luas com as órbitas médias do JPL.</li>
         <li>Sondas Voyager 1 e 2 nas trajetórias de saída calculadas a partir da posição e da velocidade do JPL Horizons, conferidas com marcos da NASA (a marca de 1 dia-luz da Voyager 1, em novembro de 2026, e a saída da heliosfera de cada uma) e com os elementos orbitais que o JPL publicou em 1989.</li>
         <li>O céu ao fundo é o de verdade: as 9 mil estrelas visíveis a olho nu do catálogo Hipparcos, com cor e brilho reais, e a foto panorâmica da Via Láctea da ESO.</li>
@@ -53,14 +56,14 @@
         <li>Cada astro avisa, no Explorador e no Diário, de onde vem o que aparece em 3D: 📷 imagem de verdade (mapa feito com fotos de sondas e telescópios), 🧩 parte foto e parte ilustração, ou 🎨 ilustração feita por código a partir de medidas.</li>
         <li>Cada astro tem ficha técnica, um desafio e as fontes com link: páginas da NASA, da ESA e do ESO, o banco de dados SIMBAD (para as estrelas) e artigos científicos.</li>
         <li>No celular, a tela se arruma em pé ou deitada, e a qualidade da imagem se ajusta sozinha para o voo ficar fluido em aparelhos mais simples.</li>
-        <li>Sem cadastro: o progresso fica só neste navegador.</li>
+        <li>Segurança e privacidade: sem cadastro e sem anúncios. O progresso fica só neste navegador e nada é enviado para fora. O site só roda o próprio código (uma política de segurança de conteúdo, a CSP, bloqueia o resto) e não depende de servidores de terceiros.</li>
         <li>Validação automática do modelo astronômico (equinócios, solstícios, oposições, periélio de Plutão, rotação da Terra, 3ª lei de Kepler, as trajetórias das Voyager, coordenadas galácticas, o tamanho dos buracos negros e o desvio da luz perto deles) e da base de conhecimento (fontes, créditos e um desafio para cada astro).</li>
       </ul>
     </section>
 
     <section class="bloco">
       <h2>Créditos das imagens</h2>
-      <p><strong>Fotos do Diário de bordo</strong> (o crédito também aparece no cartão de cada astro):</p>
+      <p><strong>Fotos de verdade</strong> (abrem no Diário de bordo e no Explorador, sempre com o crédito junto):</p>
       <ul>
         <li>Sol: <a href="https://www.jpl.nasa.gov/images/pia17669-pulses-from-the-sun/">NASA/SDO/AIA</a> — Observatório de Dinâmica Solar, em luz ultravioleta extrema, 28 de março de 2013.</li>
         <li>Mercúrio: <a href="https://science.nasa.gov/photojournal/mercury-globe-0n-180e/">NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington</a> — mosaico global da sonda MESSENGER, 2011.</li>
@@ -93,7 +96,7 @@
       <p>Todas as fontes citadas nas fichas dos astros, para quem quiser conferir. A preferência é por páginas oficiais (NASA, ESA, ESO, JAXA), pelo banco de dados SIMBAD e por artigos científicos.</p>
       <!-- fontes:inicio -->
       <details class="lista-de-fontes">
-        <summary>Sistema Solar (42 fontes)</summary>
+        <summary>Sistema Solar (43 fontes)</summary>
         <ul>
           <li>Sol: <a href="https://science.nasa.gov/sun/facts/" target="_blank" rel="noopener">NASA</a></li>
           <li>Sol: <a href="https://science.nasa.gov/blogs/parker-solar-probe/2025/01/02/nasas-parker-solar-probe-reports-healthy-status-after-solar-encounter/" target="_blank" rel="noopener">NASA (Parker Solar Probe, 2024)</a></li>
@@ -134,6 +137,7 @@
           <li>Voyager 1: <a href="https://science.nasa.gov/mission/voyager/where-are-voyager-1-and-voyager-2-now/" target="_blank" rel="noopener">NASA (onde estão as Voyager)</a></li>
           <li>Voyager 1, Voyager 2: <a href="https://science.nasa.gov/mission/voyager/fact-sheet" target="_blank" rel="noopener">NASA (ficha da missão)</a></li>
           <li>Voyager 1: <a href="https://science.nasa.gov/mission/voyager/voyager-1/voyager-1-what-is-a-light-day/" target="_blank" rel="noopener">NASA (1 dia-luz da Terra, 2026)</a></li>
+          <li>Voyager 1: <a href="https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/" target="_blank" rel="noopener">NASA (chegou a 1 dia-luz, 18/11/2026)</a></li>
           <li>Voyager 1, Voyager 2: <a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener">JPL Horizons (posição)</a></li>
           <li>Voyager 2: <a href="https://science.nasa.gov/mission/voyager/voyager-2/" target="_blank" rel="noopener">NASA (Voyager 2)</a></li>
           <li>Voyager 2: <a href="https://science.nasa.gov/missions/voyager/nasas-voyager-2-probe-enters-interstellar-space/" target="_blank" rel="noopener">NASA (2018)</a></li>
@@ -178,11 +182,12 @@
         </ul>
       </details>
       <details class="lista-de-fontes">
-        <summary>Via Láctea e galáxias vizinhas (26 fontes)</summary>
+        <summary>Via Láctea e galáxias vizinhas (27 fontes)</summary>
         <ul>
           <li>Sol (você está aqui): <a href="https://starchild.gsfc.nasa.gov/docs/StarChild/questions/question18.html" target="_blank" rel="noopener">NASA (StarChild)</a></li>
           <li>Sol (você está aqui), Sagitário A*: <a href="https://doi.org/10.1051/0004-6361/201935656" target="_blank" rel="noopener">GRAVITY Collaboration (2019)</a></li>
           <li>Sagitário A*: <a href="https://www.eso.org/public/news/eso2208-eht-mw/" target="_blank" rel="noopener">ESO (2022)</a></li>
+          <li>Sagitário A*: <a href="https://www.eso.org/public/news/eso2406/" target="_blank" rel="noopener">ESO (luz polarizada, 2024)</a></li>
           <li>Plêiades (Sete Estrelo): <a href="https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-45/" target="_blank" rel="noopener">NASA (Hubble, catálogo Messier)</a></li>
           <li>Nebulosa de Órion: <a href="https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-42/" target="_blank" rel="noopener">NASA (Hubble, catálogo Messier)</a></li>
           <li>Nebulosa de Órion: <a href="https://doi.org/10.1051/0004-6361:20078247" target="_blank" rel="noopener">Menten et al. (2007)</a></li>

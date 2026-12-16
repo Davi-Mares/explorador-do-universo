@@ -10,6 +10,7 @@ import { NIVEIS, VELOCIDADES, MISSOES, perguntaDoObjeto, aparenciaDoObjeto, APAR
 import { criarNivelSolar, criarNivelEstrelas, criarNivelGalaxia } from "./cenas.js";
 import { definirAnisotropia } from "./astros3d.js";
 import * as progresso from "./progresso.js";
+import { prepararMiniatura, abrirFoto } from "../foto.js";
 
 const $ = (id) => document.getElementById(id);
 const EIXO_Y = new THREE.Vector3(0, 1, 0);
@@ -763,6 +764,7 @@ function mostrarDescoberta() {
   }
   $("descoberta-nome").textContent = corpo.nome;
   $("descoberta-texto").textContent = corpo.objeto.curiosidade;
+  prepararMiniatura($("descoberta-foto"), corpo.objeto);
   const pergunta = perguntaDoObjeto(corpo.id);
   const botaoDesafio = $("descoberta-desafio");
   botaoDesafio.hidden = !pergunta || Boolean(progresso.obterEstado().respostas[pergunta.id]);
@@ -777,6 +779,13 @@ function proximaDescoberta() {
 }
 
 $("descoberta-fechar").addEventListener("click", proximaDescoberta);
+// A foto do astro recém-descoberto: o cartão espera a pessoa fechar a foto.
+$("descoberta-foto").addEventListener("click", () => {
+  const corpo = filaDeDescobertas[0];
+  if (!corpo) return;
+  clearTimeout(temporizadorDescoberta);
+  abrirFoto($("dialogo-foto"), corpo.objeto);
+});
 $("descoberta-desafio").addEventListener("click", () => {
   const corpo = filaDeDescobertas[0];
   if (!corpo) return;
@@ -805,7 +814,7 @@ function abrirQuiz(pergunta, nomeDoObjeto) {
       botao.classList.toggle("errada", i === escolha && i !== pergunta.certa);
     });
     const acertou = escolha === pergunta.certa;
-    explicacao.innerHTML = `<strong>${acertou ? "✅ Isso mesmo!" : "❌ Quase!"}</strong> ${pergunta.explicacao}`;
+    explicacao.innerHTML = `<strong>${acertou ? "✅ Isso mesmo!" : "❌ Quase!"}</strong> ${escapar(pergunta.explicacao)}`;
     explicacao.hidden = false;
   };
 
@@ -991,6 +1000,8 @@ function selecionar(corpo) {
   painel.hidden = false;
   $("alvo-nome").textContent = corpo.nome;
   $("alvo-tipo").textContent = corpo.objeto.tipo || "";
+  // Foto de verdade do astro (quando existe), ao lado do nome.
+  prepararMiniatura($("alvo-foto"), corpo.objeto);
   // O painel avisa se o que aparece é foto de verdade ou ilustração.
   const aparencia = aparenciaDoObjeto(corpo.objeto);
   $("alvo-nota").textContent = aparencia ? `${aparencia.icone} ${aparencia.texto}` : "";
@@ -1049,6 +1060,9 @@ $("botao-ir").addEventListener("click", () => selecionado && iniciarPiloto(selec
 $("botao-saltar").addEventListener("click", () => selecionado && saltar(selecionado));
 $("botao-parar").addEventListener("click", pararPiloto);
 $("botao-fechar-alvo").addEventListener("click", fecharAlvo);
+$("alvo-foto").addEventListener("click", () => {
+  if (selecionado) abrirFoto($("dialogo-foto"), selecionado.objeto);
+});
 
 // ---------- Painel da nave (HUD) ----------
 

@@ -2,6 +2,9 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <!-- Segurança: o navegador só roda scripts e carrega arquivos deste próprio site
+       (o hash libera o mapa de importação do Three.js, logo abaixo). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QcKrd44eqde42sZZ9i9gH+cXtPVwN7yBlsKXgPfCMA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Comparar | Explorador do Universo</title>
   <meta name="description" content="Compare planetas, a Lua, Plutão, o Sol, estrelas, o Sistema Solar, buracos negros e galáxias lado a lado, na mesma escala: tamanho, massa, gravidade, dia, ano, distância e temperatura.">
@@ -15,8 +18,9 @@
   <link rel="stylesheet" href="css/site.css">
   <link rel="stylesheet" href="css/comparar.css">
 
+  <!-- Three.js 0.160.0 (licença MIT), copiado do pacote oficial do npm para js/vendor: o site não depende de CDN. -->
   <script type="importmap">
-    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+    { "imports": { "three": "./js/vendor/three.module.min.js" } }
   </script>
 </head>
 <body class="site">
@@ -36,7 +40,7 @@
     <h1>⚖️ Comparar</h1>
     <p class="subtitulo">Escolha dois astros e veja os dois lado a lado, na mesma escala. A lista vai do menor para o maior.</p>
 
-    <form class="escolhas" id="escolhas" onsubmit="return false">
+    <form class="escolhas" id="escolhas">
       <label class="escolha">
         <span>Astro 1</span>
         <select id="astro-a"></select>
