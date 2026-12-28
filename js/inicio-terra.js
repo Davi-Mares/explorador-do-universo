@@ -497,6 +497,7 @@ export function iniciarTerraDeFundo(canvas, { movimentoReduzido = false, telaPeq
   // Só anima com a página visível e o fundo na tela.
   let rodando = false;
   let pedido = 0;
+  let carregou = false;
   // Qualidade adaptativa: se os quadros demoram (celular fraco), desenha com menos pixels.
   const medida = { quadros: 0, desde: 0 };
   function medirDesempenho(agora) {
@@ -516,7 +517,7 @@ export function iniciarTerraDeFundo(canvas, { movimentoReduzido = false, telaPeq
     if (rodando) pedido = requestAnimationFrame(laco);
   }
   function ligar() {
-    if (rodando || movimentoReduzido) return;
+    if (rodando || movimentoReduzido || !carregou) return;   // sem os mapas não há o que desenhar
     medida.quadros = 0;
     rodando = true;
     pedido = requestAnimationFrame(laco);
@@ -526,7 +527,6 @@ export function iniciarTerraDeFundo(canvas, { movimentoReduzido = false, telaPeq
     cancelAnimationFrame(pedido);
   }
   document.addEventListener("visibilitychange", () => (document.hidden ? desligar() : ligar()));
-  let carregou = false;
   window.addEventListener("resize", () => {
     enquadrar();
     if (carregou && !rodando) quadro(performance.now());

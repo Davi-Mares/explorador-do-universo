@@ -212,6 +212,7 @@
 .botao-redondo {
   display: inline-grid;
   place-items: center;
+  flex: none;
   width: 36px;
   height: 36px;
   padding: 0;
@@ -871,6 +872,13 @@
   }
 }
 
+/* Nem tão largas: o cartão sobe, para não cobrir o botão de diminuir a velocidade. */
+@media (min-width: 1000px) and (max-width: 1220px) and (min-height: 521px) {
+  .cartao-descoberta {
+    bottom: calc(var(--altura-hud, 100px) + 26px);
+  }
+}
+
 @keyframes surgir-canto {
   from { opacity: 0; transform: translateY(16px) scale(0.97); }
 }
@@ -1050,6 +1058,40 @@ kbd {
   }
 }
 
+/* Celulares estreitos: a barra do topo cabe inteira (o botão de ajuda ficava para fora). */
+@media (max-width: 420px) {
+  .barra-topo {
+    gap: 6px;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .niveis {
+    gap: 0;
+    padding: 3px;
+  }
+
+  .nivel {
+    padding: 5px 9px;
+  }
+
+  .acoes-topo {
+    gap: 5px;
+  }
+
+  .acoes-topo .botao-topo:not(.botao-redondo) {
+    gap: 4px;
+    padding: 0 9px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 345px) {
+  .acoes-topo .botao-topo > [aria-hidden] {
+    display: none;            /* só o número do Diário */
+  }
+}
+
 /* Em telas pequenas a descoberta ocupa o lugar do painel do alvo: um de cada vez. */
 @media (max-width: 760px), (max-height: 520px) {
   .com-descoberta .painel-alvo {
@@ -1118,9 +1160,10 @@ kbd {
   .cartao-descoberta {
     top: calc(var(--altura-topo) + 4px);
     bottom: auto;
-    left: 14px;
-    width: min(360px, calc(100vw - 350px));
-    max-height: calc(100dvh - var(--altura-topo) - var(--altura-hud, 100px) - 30px);
+    right: 14px;              /* no lugar do painel do alvo, sem cobrir "Destinos" */
+    left: auto;
+    width: 320px;
+    max-height: calc(100dvh - var(--altura-topo) - 90px);
     padding: 12px 14px;
     overflow-y: auto;
     transform: none;
@@ -1168,7 +1211,10 @@ body > *:not(.tela):not(.decolagem):not(dialog) {
   left: 50%;
   bottom: max(86px, 13vh);
   width: min(92vw, 560px);
-  transform: translateX(-50%);
+  padding: 26px 34px;
+  transform: translate(-50%, 26px);
+  /* Sombra atrás do texto: de dia ele aparece em cima de nuvens brancas. */
+  background: radial-gradient(closest-side, rgba(2, 6, 18, 0.72), rgba(2, 6, 18, 0.5) 60%, transparent);
   text-align: center;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.9);
   pointer-events: none;
@@ -1186,7 +1232,7 @@ body > *:not(.tela):not(.decolagem):not(dialog) {
 
 .decolagem-texto {
   margin-top: 4px !important;
-  color: var(--cor-texto-suave, #c9d4f0);
+  color: #e8effc;
   font-size: clamp(0.9rem, 3.4vw, 1.05rem);
 }
 

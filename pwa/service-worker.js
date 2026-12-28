@@ -2,11 +2,12 @@
 // Explorador do Universo — service worker (PWA).
 // Carregado pelo sw.js da raiz (veja o comentário lá). Guarda as páginas,
 // estilos, scripts e imagens para o site funcionar offline e abrir mais
-// rápido. Os caminhos "./" abaixo são relativos à raiz do site. Ao publicar mudanças, aumente VERSAO para que os
-// visitantes recebam os arquivos novos (o cache antigo é apagado).
+// rápido. Os caminhos "./" abaixo são relativos à raiz do site. Ao publicar
+// mudanças, aumente VERSAO para que os visitantes recebam os arquivos novos
+// (o cache antigo é apagado).
 // ---------------------------------------------------------------------------
 
-const VERSAO = "v20";
+const VERSAO = "v21";
 const CACHE = `explorador-do-universo-${VERSAO}`;
 
 // Arquivos baixados já na instalação. As texturas dos outros planetas são

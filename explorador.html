@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <!-- Segurança: o navegador só roda scripts e carrega arquivos deste próprio site
        (o hash libera o mapa de importação do Three.js, logo abaixo). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QcKrd44eqde42sZZ9i9gH+cXtPVwN7yBlsKXgPfCMA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QcKrd44eqde42sZZ9i9gH+cXtPVwN7yBlsKXgPfCMA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Explorar | Explorador do Universo</title>
   <meta name="description" content="Navegue pelo Sistema Solar, pelas estrelas vizinhas e pela Via Láctea em escala real, como num jogo.">
@@ -59,6 +59,7 @@
         <button type="button" data-tempo="31557600">1 ano/s</button>
         <button type="button" data-tempo="hoje">Hoje</button>
       </div>
+      <p class="nota-tamanho" id="nota-tempo" hidden>Depois de 2050 as posições dos planetas são aproximadas: as contas do JPL (NASA) usadas aqui valem até lá.</p>
       <p class="opcao-titulo">🔍 Tamanhos</p>
       <div class="segmentado" id="controle-tamanho" role="group" aria-label="Tamanho dos astros">
         <button type="button" data-tamanho="real" aria-pressed="true">Reais</button>
@@ -174,7 +175,7 @@
       <p class="descoberta-selo" id="quiz-selo">🧠 Desafio</p>
       <h2 id="quiz-pergunta">—</h2>
       <div class="quiz-opcoes" id="quiz-opcoes"></div>
-      <p class="quiz-explicacao" id="quiz-explicacao" hidden></p>
+      <p class="quiz-explicacao" id="quiz-explicacao" role="status" tabindex="-1" hidden></p>
       <div class="alvo-acoes">
         <button type="submit" class="botao" id="quiz-fechar">Fechar</button>
       </div>
