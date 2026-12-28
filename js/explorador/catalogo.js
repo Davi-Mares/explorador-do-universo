@@ -154,7 +154,7 @@ export const SOL = {
   nome: "Sol",
   nivel: "solar",
   tipo: "Estrela anã amarela (G2V)",
-  raioKm: 696_000,
+  raioKm: 695_700,                     // raio nominal do Sol (IAU, 2015; NASA Planetary Fact Sheet)
   gravidade: 274,
   temperaturaK: 5772,
   rotacao: { poloAr: 286.13, poloDec: 63.87, meridiano: 84.176, horas: 609.12, inclinacao: 7.25 },
@@ -230,7 +230,7 @@ const FICHAS = {
     saibaMais: "Com cerca de 4,5 bilhões de anos, o Sol é formado principalmente por hidrogênio e hélio. No núcleo, a fusão nuclear transforma hidrogênio em hélio e libera a energia que chega até nós. O vento solar forma a heliosfera, uma bolha que envolve todo o Sistema Solar. Em 24 de dezembro de 2024, a sonda Parker Solar Probe, da NASA, passou a 6,1 milhões de km da superfície do Sol, a cerca de 690 mil km/h: nenhum objeto feito por humanos chegou tão perto nem foi tão rápido.",
     ficha: [
       ["Tipo", "Estrela anã amarela (G2V)"],
-      ["Diâmetro", "1.392.700 km (109 Terras)"],
+      ["Diâmetro", "1.391.400 km (109 Terras)"],
       ["Distância da Terra", "149,6 milhões de km (1 UA)"],
       ["Rotação", "≈ 25 dias no equador"],
       ["Idade", "≈ 4,5 bilhões de anos"],
@@ -303,7 +303,7 @@ const FICHAS = {
     saibaMais: "Gigante gasoso de hidrogênio e hélio, Júpiter tem um dia de cerca de 10 horas, faixas de nuvens, tempestades intensas e a magnetosfera mais forte entre os planetas. Entre as suas mais de cem luas estão Ganimedes, a maior do Sistema Solar, e Europa, que pode ter um oceano sob o gelo.",
     ficha: [
       ["Tipo", "Gigante gasoso"],
-      ["Diâmetro", "139.820 km (11 Terras)"],
+      ["Diâmetro", "139.822 km (11 Terras)"],
       ["Distância do Sol", "778 milhões de km (5,2 UA)"],
       ["Rotação", "9 h 56 min"],
       ["Ano", "11,9 anos terrestres"],
@@ -318,7 +318,7 @@ const FICHAS = {
     saibaMais: "Gigante gasoso com núcleo rochoso, Saturno gira tão rápido que é o planeta mais achatado. Titã, sua maior lua, é a única com atmosfera densa e tem lagos de metano e etano. O planeta foi estudado pela sonda Cassini, e a Huygens pousou em Titã.",
     ficha: [
       ["Tipo", "Gigante gasoso"],
-      ["Diâmetro", "116.460 km (9 Terras)"],
+      ["Diâmetro", "116.464 km (9 Terras)"],
       ["Distância do Sol", "1,4 bilhão de km (9,5 UA)"],
       ["Rotação", "10 h 33 min"],
       ["Ano", "29,4 anos terrestres"],
@@ -455,7 +455,7 @@ export const LUA = {
   cor: "#bdbab4",
   distanciaMediaKm: 384_400,
   resumo: "O único lugar fora da Terra onde seres humanos já pisaram (missões Apollo, 1969–1972).",
-  curiosidade: "Todos os planetas do Sistema Solar, enfileirados, caberiam entre a Terra e a Lua.",
+  curiosidade: "Todos os outros planetas do Sistema Solar, enfileirados, caberiam entre a Terra e a Lua, quando ela está no ponto mais longe da órbita.",
   fonte: "https://science.nasa.gov/moon/facts/",
   fontesDasNovidades: [["NASA (Artemis II, 2026)", "https://www.nasa.gov/mission/artemis-ii/"]],
   saibaMais: "A Lua provavelmente se formou há cerca de 4,5 bilhões de anos, com os destroços de uma colisão entre a Terra jovem e um corpo do tamanho de Marte. Ela gira em torno de si no mesmo tempo em que dá uma volta na Terra, por isso mostra sempre a mesma face. Sua gravidade é a principal causa das marés. Em abril de 2026, a missão Artemis II, da NASA, levou quatro astronautas para dar a volta na Lua, na primeira viagem de pessoas até lá desde 1972. Eles passaram dos 400 mil km da Terra, o mais longe que seres humanos já foram.",
@@ -1581,10 +1581,10 @@ export const PERGUNTAS = [
   },
   {
     id: "q-lua", objeto: "lua",
-    pergunta: "Todos os planetas do Sistema Solar caberiam, enfileirados, entre a Terra e a Lua?",
+    pergunta: "Quando a Lua está no ponto mais longe da órbita, os outros sete planetas do Sistema Solar caberiam, enfileirados, entre ela e a Terra?",
     opcoes: ["Sim, e ainda sobra um espacinho", "Não: só Júpiter já é maior que essa distância", "Só os planetas rochosos caberiam"],
     certa: 0,
-    explicacao: "Somando os diâmetros dos 7 outros planetas dá ≈ 380 mil km, e a distância média até a Lua é 384.400 km."
+    explicacao: "Somando os diâmetros dos outros 7 planetas dá ≈ 380 mil km. No ponto mais longe da órbita, a Lua fica a uns 405 mil km: tirando o tamanho da Terra e o da Lua, sobram ≈ 397 mil km livres. Na distância média (384.400 km) já não caberiam, por pouco."
   },
   {
     id: "q-sol", objeto: "sol",

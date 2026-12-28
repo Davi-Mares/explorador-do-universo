@@ -93,6 +93,8 @@ export function criarFaixaDaViaLactea({ raio, matriz, intensidade = 0.8, grande 
   esfera.visible = false;
 
   // A foto chega depois (sem travar o início); o céu aparece suavemente.
+  let chegada = 0;                          // quando a foto terminou de carregar
+  const surgimento = () => Math.min(1, (performance.now() - chegada) / 900);
   new THREE.TextureLoader().load(`img/ceu/via-lactea-${grande ? 4096 : 2048}.webp`, (textura) => {
     textura.wrapS = THREE.RepeatWrapping;
     textura.generateMipmaps = false;        // sem "costura" no meridiano de l = 180°
@@ -100,24 +102,15 @@ export function criarFaixaDaViaLactea({ raio, matriz, intensidade = 0.8, grande 
     textura.magFilter = THREE.LinearFilter;
     material.uniforms.mapa.value = textura;
     esfera.visible = true;
-    const inicio = performance.now();
-    const surgir = () => {
-      const t = Math.min(1, (performance.now() - inicio) / 900);
-      material.uniforms.intensidade.value = intensidade * t * esfera.userData.opacidade;
-      if (t < 1) requestAnimationFrame(surgir);
-    };
-    surgir();
+    chegada = performance.now();
   });
-  esfera.userData.opacidade = 1;
-  esfera.userData.intensidade = intensidade;
 
   return {
     objeto: esfera,
     /** Mantém a esfera em volta da câmera; "opacidade" apaga a foto aos poucos. */
     atualizar(camera, opacidade = 1) {
       esfera.position.copy(camera.position);
-      esfera.userData.opacidade = opacidade;
-      if (material.uniforms.mapa.value) material.uniforms.intensidade.value = intensidade * opacidade;
+      if (material.uniforms.mapa.value) material.uniforms.intensidade.value = intensidade * opacidade * surgimento();
       esfera.visible = Boolean(material.uniforms.mapa.value) && opacidade > 0.002;
     },
     /** Na Via Láctea a matriz muda com o giro do disco. */

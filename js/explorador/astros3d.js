@@ -83,8 +83,8 @@ const APARENCIAS = {
   // Plutão: mapa da New Horizons (NASA/JHUAPL/SwRI); névoa azulada como nas fotos de 2015.
   plutao: { mapa: "plutao.webp", relevo: 0.6, atmosfera: { cor: "#a9c6ff", espessura: 0.02, altura: 0.004, forca: 0.025 } },
   // Luas: mapas do Celestia a partir de dados NASA/JPL/USGS (Io, Ganimedes,
-  // Titã, Tritão, Fobos, Deimos); Europa, Calisto, Encélado e Caronte com
-  // mapas ilustrativos (as cores e as marcas principais das fotos).
+  // Titã, Tritão, Fobos, Deimos); Europa, Calisto e Encélado com mapas em preto
+  // e branco da NASA/JPL, coloridos por código; Caronte com mapa ilustrativo.
   fobos: { mapa: "fobos.webp", relevo: 2 },
   deimos: { mapa: "deimos.webp", relevo: 2 },
   io: { mapa: "io.webp", relevo: 0.5 },

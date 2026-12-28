@@ -41,6 +41,8 @@ python3 -m http.server 8080      # ou: npm run servir
 
 Abra **http://localhost:8080**. Não há dependências para instalar.
 
+Para testar no celular, com ele na mesma rede Wi-Fi do computador, abra `http://IP-DO-COMPUTADOR:8080` (o IP aparece com `ipconfig` no Windows ou `ip addr` no Linux). O modo offline só funciona no `localhost` e no site publicado, porque os navegadores exigem HTTPS para isso.
+
 ## Validação automática
 
 ```bash

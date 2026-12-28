@@ -406,18 +406,21 @@ body.inicio .botao-principal {
 
 .botao-vidro {
   border-color: rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(6, 12, 28, 0.62);          /* escuro: o texto continua legível em cima do Sol */
   backdrop-filter: blur(10px);
 }
 
 .botao-vidro:hover {
   border-color: rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(20, 32, 60, 0.74);
 }
 
 body.inicio .heroi-progresso {
-  color: rgba(225, 235, 250, 0.7) !important;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(4, 9, 22, 0.62);
+  color: rgba(232, 240, 252, 0.9) !important;
 }
 
 /* Seta "role para ver mais". */
@@ -580,6 +583,13 @@ body.inicio .escala:focus-visible::after {
 
   .heroi-rolar {
     bottom: 78px;
+  }
+
+  /* Em celular baixo a seta cairia em cima do texto do progresso. */
+  @media (max-height: 800px) {
+    .heroi-rolar {
+      display: none;
+    }
   }
 
   .numeros {

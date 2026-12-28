@@ -2,7 +2,7 @@
 // Explorador do Universo — página inicial.
 // Liga o fundo 3D (a Terra vista da órbita, com o Sol nascendo), o topo que
 // fica sólido ao rolar, os números da base de conhecimento e as animações de
-// entrada dos cartões. Sem WebGL (ou sem internet para o three.js), o fundo
+// entrada dos cartões. Sem WebGL (ou se os mapas não carregarem), o fundo
 // fica num horizonte desenhado só com CSS.
 // ---------------------------------------------------------------------------
 

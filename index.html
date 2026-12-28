@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <!-- Segurança: o navegador só roda scripts e carrega arquivos deste próprio site
        (o hash libera o mapa de importação do Three.js, logo abaixo). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QcKrd44eqde42sZZ9i9gH+cXtPVwN7yBlsKXgPfCMA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QcKrd44eqde42sZZ9i9gH+cXtPVwN7yBlsKXgPfCMA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Explorador do Universo — astronomia em escala real</title>
   <meta name="description" content="Pilote uma nave do Sistema Solar até a Via Láctea, com distâncias reais, missões e um Diário de bordo.">
@@ -25,7 +25,8 @@
 
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/site.css">
-  <link rel="preload" href="img/texturas/terra.webp" as="image" type="image/webp" crossorigin="anonymous">
+  <!-- Adianta o mapa da Terra. Telas grandes ou de alta densidade usam o mapa maior (js/inicio-terra.js). -->
+  <link rel="preload" href="img/texturas/terra.webp" as="image" type="image/webp" crossorigin="anonymous" media="(max-width: 599px), (max-width: 2200px) and (max-resolution: 1.1dppx)">
   <!-- Three.js 0.160.0 (licença MIT), copiado do pacote oficial do npm para js/vendor: o site não depende de CDN. -->
   <script type="importmap">
     { "imports": { "three": "./js/vendor/three.module.min.js" } }
@@ -92,7 +93,7 @@
         <a class="escala revelar" href="comparar.html" style="--atraso: 0.24s">
           <span class="escala-icone" aria-hidden="true">⚖️</span>
           <h2>Comparar</h2>
-          <p>Planetas, a Lua, o Sol e estrelas lado a lado, na mesma escala.</p>
+          <p>Luas, planetas, estrelas, buracos negros e galáxias lado a lado, na mesma escala.</p>
         </a>
       </section>
     </div>

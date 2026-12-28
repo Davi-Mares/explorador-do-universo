@@ -496,6 +496,19 @@ for (const p of cat.PLANETAS_ANOES) {
   for (const o of cat.TODOS_OS_OBJETOS) {
     verdadeiro("Base", `${o.nome}: tem resumo e curiosidade`, o.resumo && o.curiosidade);
   }
+  // A ficha é texto e o 3D usa números: o diâmetro tem de ser o mesmo nos dois.
+  const doTexto = (texto) => Number(texto.match(/[\d.]+/)[0].replace(/\./g, ""));
+  for (const o of cat.TODOS_OS_OBJETOS) {
+    const diametro = o.raioKm && o.ficha?.find(([campo]) => campo === "Diâmetro")?.[1];
+    if (diametro) teste("Base", `${o.nome}: diâmetro da ficha igual ao do 3D e do comparador`, doTexto(diametro), 2 * o.raioKm, 1.5, " km");
+  }
+  // "Todos os planetas caberiam entre a Terra e a Lua": só com a Lua no ponto mais distante da órbita.
+  {
+    const fila = cat.PLANETAS.filter((p) => p.id !== "terra").reduce((soma, p) => soma + 2 * p.raioKm, 0);
+    const vao = (distancia) => distancia - planeta("terra").raioKm - cat.LUA.raioKm;
+    verdadeiro("Base", `Os 7 outros planetas em fila (${Math.round(fila / 1000)} mil km) cabem entre a Terra e a Lua no apogeu (${Math.round(vao(405_500) / 1000)} mil km livres), mas não na distância média (${Math.round(vao(cat.LUA.distanciaMediaKm) / 1000)} mil)`,
+      fila < vao(405_500) && fila > vao(cat.LUA.distanciaMediaKm) && /mais longe/.test(cat.LUA.curiosidade) && /mais longe/.test(cat.perguntaDoObjeto("lua").explicacao));
+  }
   for (const o of cat.TODOS_OS_OBJETOS.filter((x) => x.imagem)) {
     let existe = true;
     try { readFileSync(join(raiz, o.imagem)); } catch { existe = false; }
@@ -584,6 +597,7 @@ for (const p of cat.PLANETAS_ANOES) {
     ["decolagem-titulo", "decolagem-texto", "decolagem-altura", "decolagem-pino", "decolagem-pular", "botao-decolagem"].every((id) => pagina.includes(`id="${id}"`)));
   const partida = principal.match(/PARTIDA = \{[^}]*latitude: (-?[\d.]+), longitude: (-?[\d.]+)/);
   verdadeiro(G, "A partida é em Sinop (11,86° S, 55,51° O)", Boolean(partida) && Math.abs(Number(partida[1]) + 11.86) < 0.05 && Math.abs(Number(partida[2]) + 55.51) < 0.05);
+  verdadeiro(G, "A subida espera o mapa da Terra carregar e começa sempre na data e hora de agora", /decolagem\.liberada/.test(principal) && /function iniciarDecolagem\(\)[\s\S]*?voltarParaHoje\(\)[\s\S]*?\n}/.test(principal));
   verdadeiro(G, "Dá para pular e quem pediu menos movimento não vê a animação", /terminarDecolagem\(\{ pulou: true \}\)/.test(principal) && /if \(movimentoReduzido\) return false;/.test(principal));
 }
 // ---------- Site offline (PWA) e página do repositório ----------
@@ -617,6 +631,8 @@ for (const p of cat.PLANETAS_ANOES) {
     const csp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/)?.[1] || "";
     verdadeiro(G, `${pagina}: política de segurança (CSP) só deixa rodar scripts do próprio site`,
       /default-src 'self'/.test(csp) && /script-src 'self'( 'sha256-[A-Za-z0-9+/=]+')?;/.test(csp) && /object-src 'none'/.test(csp) && !/unsafe-eval|unsafe-inline'[^;]*script/.test(csp));
+    // Com "upgrade-insecure-requests" o site não abre pelo endereço da rede local (http://192.168...), usado para testar no celular.
+    verdadeiro(G, `${pagina}: abre também pelo endereço da rede local (sem forçar https)`, csp && !csp.includes("upgrade-insecure-requests"));
     // O mapa de importação é o único script escrito dentro da página: o hash na CSP tem de bater com ele.
     const mapas = [...html.matchAll(/<script type="importmap">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
     for (const mapa of mapas) {

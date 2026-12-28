@@ -826,6 +826,7 @@ function abrirQuiz(pergunta, nomeDoObjeto) {
     botao.addEventListener("click", () => {
       progresso.registrarResposta(pergunta.id, i, i === pergunta.certa);
       mostrarResultado(i);
+      explicacao.focus();               // os botões ficam desligados: o foco vai para a explicação (leitor de tela e teclado)
       atualizarContadores();
       if (filaDeDescobertas[0] && perguntaDoObjeto(filaDeDescobertas[0].id) === pergunta) $("descoberta-desafio").hidden = true;
     });
@@ -836,12 +837,15 @@ function abrirQuiz(pergunta, nomeDoObjeto) {
   dialogo.scrollTop = 0;
 }
 
-$("dialogo-quiz").addEventListener("close", () => {
-  if (filaDeDescobertas.length) {
-    clearTimeout(temporizadorDescoberta);
-    temporizadorDescoberta = setTimeout(proximaDescoberta, 6000);
-  }
-});
+// Fechou o desafio ou a foto: o cartão de descoberta fica mais um pouco e sai sozinho.
+for (const id of ["dialogo-quiz", "dialogo-foto"]) {
+  $(id).addEventListener("close", () => {
+    if (filaDeDescobertas.length) {
+      clearTimeout(temporizadorDescoberta);
+      temporizadorDescoberta = setTimeout(proximaDescoberta, 6000);
+    }
+  });
+}
 
 // ---------- Marcadores (rótulos na tela) ----------
 
@@ -1115,14 +1119,26 @@ function atualizarControleTempo() {
 document.querySelectorAll("#controle-tempo [data-tempo]").forEach((botao) => {
   botao.addEventListener("click", () => {
     if (botao.dataset.tempo === "hoje") {
-      dataSimulada = new Date();
-      escalaTempo = 1;
+      voltarParaHoje();
     } else {
       escalaTempo = Number(botao.dataset.tempo);
+      atualizarControleTempo();
     }
-    atualizarControleTempo();
   });
 });
+
+function voltarParaHoje() {
+  dataSimulada = new Date();
+  escalaTempo = 1;
+  atualizarControleTempo();
+}
+
+/** Os elementos orbitais do JPL que o programa usa valem até 2050 (Standish): depois disso, a tela avisa. */
+const FIM_DOS_ELEMENTOS_DO_JPL = Date.UTC(2051, 0, 1);
+function atualizarData() {
+  $("data-simulada").textContent = formatoData.format(dataSimulada);
+  $("nota-tempo").hidden = dataSimulada.getTime() < FIM_DOS_ELEMENTOS_DO_JPL;
+}
 
 const NOTAS_TAMANHO = {
   real: "Tamanhos e distâncias reais: os planetas parecem pontinhos porque são minúsculos perto das distâncias entre eles.",
@@ -1329,7 +1345,8 @@ const ETAPAS_DA_DECOLAGEM = [
   [2.6, "🌎 América do Sul", "O Brasil visto de onde voam os satélites."],
   [Infinity, "🌍 Terra", "Nosso planeta, visto do espaço. Daqui começa a viagem."]
 ];
-let decolagem = null;                 // { inicio, terra } enquanto a abertura roda
+const ESPERA_PELO_MAPA = 8000;        // ms: se o mapa da Terra demorar mais que isso, sobe assim mesmo
+let decolagem = null;                 // { inicio, terra, etapa, liberada } enquanto a abertura roda
 const direcaoDaPartida = new THREE.Vector3();
 const direcaoDoSol = new THREE.Vector3();
 const pontoDaPartida = new THREE.Vector3();
@@ -1354,6 +1371,11 @@ function podeDecolar(parametros) {
   try { return sessionStorage.getItem(CHAVE_DECOLAGEM) !== "1"; } catch { return true; }
 }
 
+/** Na decolagem a interface some da tela: "inert" tira os botões também do teclado e do leitor de tela. */
+function interfaceEscondida(sim) {
+  for (const elemento of document.querySelectorAll("body > *:not(.tela):not(.decolagem):not(dialog):not(script)")) elemento.inert = sim;
+}
+
 function iniciarDecolagem() {
   if (nivel.id !== "solar") entrarNoNivel("solar");
   const terra = nivel.corpos.find((c) => c.id === "terra");
@@ -1365,18 +1387,24 @@ function iniciarDecolagem() {
   fecharOpcoes();
   fecharVelocidades();
   fecharDestinos();
-  decolagem = { inicio: null, terra, etapa: -1 };
+  voltarParaHoje();                   // a Terra na posição de agora, sem o tempo acelerado
+  const atual = { inicio: null, terra, etapa: -1, liberada: false };
+  decolagem = atual;
+  // A câmera espera em cima da cidade até o mapa da Terra chegar (internet lenta).
+  Promise.race([terra.astro.carregar(), new Promise((pronto) => setTimeout(pronto, ESPERA_PELO_MAPA))])
+    .then(() => { atual.liberada = true; });
   $("decolagem-nome").textContent = PARTIDA.nome;
   $("decolagem").hidden = false;
   document.body.classList.add("decolando");
+  interfaceEscondida(true);
   $("decolagem-pular").focus({ preventScroll: true });
   return true;
 }
 
 function atualizarDecolagem(agora) {
   const { terra } = decolagem;
-  if (decolagem.inicio === null) decolagem.inicio = agora;
-  const u = Math.min(1, (agora - decolagem.inicio) / 1000 / DURACAO_DA_DECOLAGEM);
+  if (decolagem.inicio === null && decolagem.liberada) decolagem.inicio = agora;
+  const u = decolagem.inicio === null ? 0 : Math.min(1, (agora - decolagem.inicio) / 1000 / DURACAO_DA_DECOLAGEM);
   const raio = terra.raioExibido;
 
   // Altura: um instante parada sobre a cidade, depois sobe cada vez mais rápido
@@ -1437,6 +1465,7 @@ function terminarDecolagem({ pulou = false } = {}) {
   try { sessionStorage.setItem(CHAVE_DECOLAGEM, "1"); } catch { /* sem armazenamento */ }
   $("decolagem").hidden = true;
   document.body.classList.remove("decolando");
+  interfaceEscondida(false);
   entrarEmOrbita(terra);
   afastarParaCaberNaTela();
   atualizarEstadoNave();
@@ -1490,7 +1519,7 @@ function quadro(agora) {
     atualizarPainelAlvo();
     atualizarEstadoNave();
     if (!$("painel-destinos").hidden) atualizarDestinos();
-    if (nivel.temTempo) $("data-simulada").textContent = formatoData.format(dataSimulada);
+    if (nivel.temTempo) atualizarData();
     if (nivel.temGiro && !$("painel-opcoes").hidden) atualizarControleGiro();
   }
 

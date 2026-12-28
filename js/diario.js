@@ -231,6 +231,7 @@ function abrirQuiz(idPergunta) {
     botao.addEventListener("click", () => {
       progresso.registrarResposta(pergunta.id, i, i === pergunta.certa);
       mostrar(i);
+      explicacao.focus();
     });
     opcoes.append(botao);
   });
